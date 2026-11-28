@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Deception Industries Character Creator</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Design your Deception Industries employee for TroyTheDecoyX's stream and get the chat command.">
+<link rel="icon" href="logo.png">
+<style>
+  @font-face { font-family: "Audiowide"; src: url("fonts/Audiowide-latin.woff2") format("woff2"); font-display: swap; }
+  @font-face { font-family: "Exo 2"; src: url("fonts/Exo2-latin.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+  /* Layout: an HR "appearance form" — a sticky ID-badge preview on the left, the form fields on the right;
+     one column on phones (preview first). Single deliberate dark look in the stream's brand colours. */
+  :root {
+    --ink: #171621;
+    --panel: #211f33;
+    --panel-2: #2b2944;
+    --purple: #413e68;
+    --violet: #817bce;
+    --lilac: #c7b9ff;
+    --paper: #f4f2ff;
+    --gold: #f5b82e;
+    --muted: #a9a3d6;
+    --display: 'Audiowide', 'Trebuchet MS', system-ui, sans-serif;
+    --body: 'Exo 2', 'Segoe UI', system-ui, sans-serif;
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  body {
+    background: var(--ink);
+    color: var(--paper);
+    font-family: var(--body);
+    font-size: 16px;
+    line-height: 1.5;
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+    padding-block: 28px 48px;
+  }
+  .wrap { max-width: 1120px; margin: 0 auto; display: grid; gap: 28px; }
+  header { display: grid; gap: 6px; }
+  .eyebrow { font: 800 12px/1 var(--body); letter-spacing: .22em; text-transform: uppercase; color: var(--violet); }
+  h1 { font: 400 clamp(28px, 4.4vw, 44px)/1.1 var(--display); margin: 0; color: var(--lilac); text-wrap: balance; }
+  .lede { margin: 0; color: var(--muted); max-width: 62ch; }
+  .lede b { color: var(--paper); }
+
+  .grid { display: grid; grid-template-columns: minmax(0, 400px) minmax(0, 1fr); gap: 28px; align-items: start; }
+  @media (max-width: 860px) { .grid { grid-template-columns: minmax(0, 1fr); } }
+
+  /* the badge: preview + command */
+  .badge {
+    position: sticky; top: calc(env(safe-area-inset-top, 0px) + 16px);
+    background: var(--panel); border: 3px solid var(--purple); border-radius: 20px;
+    padding: 18px; display: grid; gap: 14px;
+  }
+  @media (max-width: 860px) { .badge { position: static; } }
+  .badge-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+  .badge-head span { font: 400 14px/1 var(--display); color: var(--lilac); letter-spacing: .06em; }
+  .badge-head small { font: 800 11px/1 var(--body); letter-spacing: .18em; color: var(--muted); text-transform: uppercase; }
+  #stage { width: 100%; aspect-ratio: 400 / 440; max-width: 100%; border-radius: 12px; overflow: hidden; background: var(--purple); }
+  #stage canvas { width: 100% !important; height: 100% !important; display: block; }
+  .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .field { display: grid; gap: 6px; }
+  .field > label, .label { font: 800 12px/1 var(--body); letter-spacing: .16em; text-transform: uppercase; color: var(--muted); }
+  input[type=text], select {
+    width: 100%; font: 600 16px var(--body); color: var(--paper); background: var(--ink);
+    border: 2px solid var(--purple); border-radius: 10px; padding: 10px 12px;
+  }
+  input[type=text]:focus-visible, select:focus-visible { outline: none; border-color: var(--lilac); }
+
+  .cmd { background: var(--ink); border: 2px dashed var(--violet); border-radius: 12px; padding: 12px; display: grid; gap: 10px; }
+  .cmd code { font: 700 15px/1.45 ui-monospace, 'Cascadia Mono', Consolas, monospace; color: var(--gold); word-break: break-word; user-select: all; }
+  .cmd .hint { font-size: 14px; color: var(--muted); margin: 0; }
+  .btn {
+    font: 800 14px/1 var(--body); letter-spacing: .04em; color: var(--ink); background: var(--lilac);
+    border: 0; border-radius: 999px; padding: 10px 16px; cursor: pointer;
+  }
+  .btn.ghost { background: transparent; color: var(--lilac); border: 2px solid var(--purple); }
+  .btn:hover { filter: brightness(1.08); }
+  .btn:focus-visible, .chip:focus-visible, .sw:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+  .btn[disabled] { opacity: .45; cursor: default; filter: none; }
+
+  /* the form */
+  form { display: grid; gap: 14px; }
+  fieldset { margin: 0; border: 2px solid var(--panel-2); border-radius: 16px; padding: 14px 16px 16px; display: grid; gap: 10px; background: var(--panel); }
+  legend { font: 400 15px/1 var(--display); color: var(--lilac); padding: 0 6px; }
+  .sub { font-size: 13px; color: var(--muted); margin: -4px 0 0; }
+  .chip {
+    font: 700 14px/1 var(--body); color: var(--paper); background: var(--panel-2);
+    border: 2px solid transparent; border-radius: 999px; padding: 9px 14px; cursor: pointer; text-transform: capitalize;
+  }
+  .chip[aria-pressed=true] { background: var(--lilac); color: var(--ink); }
+  .chip.rand { border-color: var(--purple); background: transparent; color: var(--muted); }
+  .chip.rand[aria-pressed=true] { background: var(--purple); color: var(--paper); border-color: var(--violet); }
+  .sw {
+    width: 38px; height: 38px; border-radius: 50%; border: 3px solid var(--ink); cursor: pointer; padding: 0;
+    box-shadow: 0 0 0 2px var(--purple);
+  }
+  .sw[aria-pressed=true] { box-shadow: 0 0 0 3px var(--gold); }
+  .two { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
+  footer { color: var(--muted); font-size: 13px; }
+  footer code { color: var(--lilac); }
+  .toast { font-size: 13px; color: var(--gold); min-height: 1em; margin: 0; }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+
+<div class="wrap">
+  <header>
+    <span class="eyebrow">Deception Industries · HR Form DI-7 · New hire appearance</span>
+    <h1>Build your employee</h1>
+    <p class="lede">Every chatter on TroyTheDecoyX's stream shows up as a little employee. Until you customize, you wear the
+      standard <b>company uniform</b>. Pick how you want to look, then paste the command into Twitch chat. Anything you
+      leave on <b>Random</b> is picked from your username, so it stays the same every stream.</p>
+  </header>
+
+  <div class="grid">
+    <aside class="badge" aria-label="Preview">
+      <div class="badge-head"><span>EMPLOYEE PREVIEW</span><small id="poseLabel">Front</small></div>
+      <div id="stage"></div>
+      <div class="row" role="group" aria-label="Turn the preview">
+        <button class="btn ghost" type="button" data-pose="front">Front</button>
+        <button class="btn ghost" type="button" data-pose="side">Side</button>
+        <button class="btn ghost" type="button" data-pose="back">Back</button>
+        <button class="btn ghost" type="button" id="walk" aria-pressed="false">Walk</button>
+      </div>
+      <div class="field">
+        <label for="name">Your Twitch username</label>
+        <input id="name" type="text" maxlength="25" autocomplete="off" spellcheck="false" value="NewHire_42">
+      </div>
+      <div class="field">
+        <label for="role">Preview with your Twitch role</label>
+        <select id="role">
+          <option value="">Viewer</option>
+          <option value="sub">Subscriber (Investor)</option>
+          <option value="mod">Moderator (Security)</option>
+          <option value="vip">VIP</option>
+        </select>
+      </div>
+      <div class="cmd" aria-live="polite">
+        <span class="label">Paste in chat</span>
+        <code id="lookCmd">!look reset</code>
+        <code id="pronCmd" hidden></code>
+        <p class="hint" id="cmdHint"></p>
+        <div class="row">
+          <button class="btn" type="button" id="copy">Copy command</button>
+          <button class="btn ghost" type="button" id="reset">Start over</button>
+        </div>
+        <p class="toast" id="toast"></p>
+      </div>
+    </aside>
+
+    <form id="form" onsubmit="return false">
+      <fieldset id="f-hair"><legend>Hair</legend><div class="row" data-key="hair"></div></fieldset>
+      <fieldset id="f-hairColor"><legend>Hair colour</legend><div class="row" data-key="hairColor"></div></fieldset>
+      <fieldset id="f-skin"><legend>Skin tone</legend><div class="row" data-key="skin"></div></fieldset>
+      <div class="two">
+        <fieldset id="f-top"><legend>Top</legend><div class="row" data-key="top"></div></fieldset>
+        <fieldset id="f-tie"><legend>Company tie</legend><p class="sub">Shows with a shirt.</p><div class="row" data-key="tie"></div></fieldset>
+      </div>
+      <fieldset id="f-shirt"><legend>Top colour</legend><div class="row" data-key="shirt"></div></fieldset>
+      <div class="two">
+        <fieldset id="f-bottom"><legend>Bottoms</legend><div class="row" data-key="bottom"></div></fieldset>
+        <fieldset id="f-pronouns"><legend>Pronoun tag</legend><p class="sub">Optional. Shows next to your name.</p><div class="row" data-key="pronouns"></div></fieldset>
+      </div>
+      <fieldset id="f-extras"><legend>Extras</legend><p class="sub">Pick any. "Random" lets your username pick.</p><div class="row" data-key="extras"></div></fieldset>
+    </form>
+  </div>
+
+  <footer>Your look is saved the moment you send the command, and it carries over to every stream.
+    Change anything later the same way. <code>!look random</code> rolls a new look, <code>!look reset</code> puts you back in the company uniform.
+    A Twitch panel that does this without commands is on its way.</footer>
+</div>
+
+<script type="module" src="creator.js"></script>
