@@ -1,7 +1,7 @@
 // Character creator: the same drawing code as the stream (lib/ is copied from app/src/stage by build.mjs),
 // so the preview is exactly what shows in the lobby. Builds the !look / !pronouns chat commands.
 import { PIXI, C } from './lib/draw.js';
-import { drawEmployee } from './lib/employee.js';
+import { drawEmployee3d as drawEmployee } from './lib/employee3d.js';   // the same 3D employee as the stream
 import { HAIR_STYLES, HAIR_COLORS, SKINS, TOPS, BOTTOMS, SHIRT_COLORS, EXTRAS, PRONOUNS } from './lib/lookOptions.mjs';
 
 const $ = (id) => document.getElementById(id);

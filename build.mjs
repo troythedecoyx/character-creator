@@ -15,4 +15,11 @@ copy(path.join(here, '..', 'app', 'node_modules', 'pixi.js', 'dist', 'pixi.min.m
 copy(path.join(stage, 'draw.js'), 'draw.js', (s) => s.replace("'../../node_modules/pixi.js/dist/pixi.min.mjs'", "'./pixi.min.mjs'"));
 copy(path.join(stage, 'employee.js'), 'employee.js');
 copy(path.join(stage, 'lookOptions.mjs'), 'lookOptions.mjs');
+// the 3D (PS1) employee the stream draws, and three.js for it
+const three = path.join(here, '..', 'app', 'node_modules', 'three', 'build');
+copy(path.join(three, 'three.module.js'), 'three.module.js');
+copy(path.join(three, 'three.core.js'), 'three.core.js');
+copy(path.join(stage, 'three', 'employee3d.js'), 'employee3d.js', (s) => s
+  .replace("'../../../node_modules/three/build/three.module.js'", "'./three.module.js'")
+  .replace("from '../draw.js'", "from './draw.js'").replace("from '../employee.js'", "from './employee.js'"));
 console.log('creator/lib updated');
