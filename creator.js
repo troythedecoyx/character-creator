@@ -87,7 +87,7 @@ function commands() {
   if (pick.bottom) p.push(`bottom ${pick.bottom}`);
   if (pick.extras) { p.push('extras none'); for (const x of pick.extras) p.push(`add ${x}`); }
   return {
-    look: p.length ? `!look ${p.join(' ')}` : '!look reset',
+    look: p.length ? `!look ${p.join(' ')}` : '!look default',
     pronouns: pick.pronouns ? `!pronouns ${pick.pronouns}` : '',
   };
 }
@@ -110,7 +110,7 @@ function fit() {
   if (!w || !h) return;
   app.renderer.resize(w, h);
   const wide = emp ? emp.getLocalBounds().width * emp.scale.x + 24 : 0;   // a long username still fits
-  const k = Math.min(w / Math.max(230, wide), h / 420);   // hats on top, the pronoun tag under the name
+  const k = Math.min(w / Math.max(170, wide), h / 420);   // hats on top, the pronoun tag under the name
   world.scale.set(k);
   world.position.set(w / 2 - 200 * k, h - 468 * k - (h - 420 * k) * 0.3);
 }

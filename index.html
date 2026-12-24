@@ -50,8 +50,8 @@
   .btn:focus-visible, .chip:focus-visible, .sw:focus-visible, a:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
 
   /* the options: one row each, in four groups */
-  form { background: var(--panel); border: 3px solid var(--purple); border-radius: 18px; padding: 8px 20px; min-height: 0; overflow-y: auto; display: grid; align-content: space-evenly; }
-  .group { display: grid; gap: 8px; padding-block: 8px; }
+  form { background: var(--panel); border: 3px solid var(--purple); border-radius: 18px; padding: 8px 20px; min-height: 0; overflow-y: auto; display: grid; }
+  .group { display: grid; gap: 8px; padding-block: 8px; align-content: center; }
   .pair { display: flex; flex-wrap: wrap; gap: 8px 30px; } .pair .opt + .opt { grid-template-columns: auto minmax(0, 1fr); }
   .group + .group { border-top: 2px solid var(--panel-2); }
   .opt { display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: 14px; align-items: center; }
@@ -76,6 +76,7 @@
 
   /* bigger screens get bigger buttons */
   @media (min-width: 1200px) and (min-height: 780px) {
+    .wrap { grid-template-columns: 380px minmax(0, 1fr); max-width: 1400px; }
     .cmd code { white-space: normal; overflow-wrap: anywhere; }
     .chip { font-size: 15px; padding: 9px 15px; } .sw { width: 34px; height: 34px; } .group { gap: 13px; }
     .opt { grid-template-columns: 124px minmax(0, 1fr); } h1 { font-size: 34px; } input[type=text], select { padding: 8px 12px; }
@@ -88,8 +89,8 @@
     .badge { padding: 8px; gap: 8px; grid-template: minmax(0, 1fr) / minmax(0, 1fr) 84px; } .turn { grid-template-columns: 1fr; grid-template-rows: repeat(4, minmax(0, 40px)); align-content: center; gap: 4px; min-height: 0; } .turn .btn { padding: 0; font-size: 12px; }
     .tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
     .tabs .btn { padding: 10px 2px; font-size: 14px; }
-    form { padding: 3px 13px; align-content: start; height: 296px; }
-    .group { display: none; gap: 12px; } .group.on { display: grid; } .group + .group { border-top: 0; }
+    form { padding: 3px 13px; height: 296px; }
+    .group { display: none; gap: 12px; } .group.on { display: grid; align-content: start; } .group + .group { border-top: 0; }
     .opt { grid-template-columns: minmax(0, 1fr); gap: 6px; } .opt > span, .opt > label { font-size: 13px; line-height: 1.1; }
     .chip { font-size: 14px; padding: 7px 11px; } .sw { width: 28px; height: 28px; margin: 0 1px; } .row { gap: 6px 5px; }
     .pair { flex-direction: column; } .pair .opt + .opt { align-items: center; gap: 12px; }
@@ -156,7 +157,7 @@
 
   <div class="cmd">
     <div aria-live="polite">
-      <code id="lookCmd">!look reset</code>
+      <code id="lookCmd">!look default</code>
       <div class="also"><code id="pronCmd" hidden></code><p id="cmdHint"></p></div>
     </div>
     <button class="btn" type="button" id="copy">Copy command</button>
@@ -164,4 +165,5 @@
   </div>
 </div>
 
-<script type="module" src="creator.js"></script>
+<script type="importmap">{"imports":{"./creator.js":"./creator.js?v=067ef66d","./lib/draw.js":"./lib/draw.js?v=1e080ab1","./lib/employee.js":"./lib/employee.js?v=fcb4bc66","./lib/employee3d.js":"./lib/employee3d.js?v=cea1d36c","./lib/lookOptions.mjs":"./lib/lookOptions.mjs?v=66f22b0a","./lib/pixi.min.mjs":"./lib/pixi.min.mjs?v=d3f669e5","./lib/richText.js":"./lib/richText.js?v=5cced94a","./lib/three.core.js":"./lib/three.core.js?v=1e20be27","./lib/three.module.js":"./lib/three.module.js?v=6396ccd6"}}</script>
+<script type="module">import './creator.js';</script>
