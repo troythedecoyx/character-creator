@@ -105,11 +105,12 @@ room.rect(-1000, 296, 2400, 6).fill(C.purpleLight);
 for (let r = 0; r < 14; r++) for (let c = -20; c < 28; c++) {
   room.rect(c * 50 - (r % 2) * 25, 302 + r * 36, 50, 36).fill((r + c) % 2 ? 0xe3ddff : 0xf4f2ff);
 }
+const findText = (o, t) => (o.text === t ? o : (o.children || []).reduce((f, c) => f || findText(c, t), null));
 function fit() {
   const { clientWidth: w, clientHeight: h } = $('stage');
   if (!w || !h) return;
   app.renderer.resize(w, h);
-  const wide = emp ? emp.getLocalBounds().width * emp.scale.x + 24 : 0;   // a long username still fits
+  const tag = emp && findText(emp, emp.shownName), wide = tag ? tag.getBounds().width / world.scale.x + 44 : 0;   // a long username still fits
   const k = Math.min(w / Math.max(170, wide), h / 420);   // hats on top, the pronoun tag under the name
   world.scale.set(k);
   world.position.set(w / 2 - 200 * k, h - 468 * k - (h - 420 * k) * 0.3);
@@ -122,6 +123,7 @@ function rebuild() {
   emp = drawEmployee(name, { role: $('role').value, look: lookForPreview() });
   emp.position.set(200, 372);
   emp.scale.set(1.75);
+  emp.shownName = name;
   emp.setPose(pose, 1);
   world.addChild(emp);
   fit();
