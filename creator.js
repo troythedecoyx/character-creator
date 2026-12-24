@@ -95,16 +95,27 @@ function commands() {
 // ---------- preview (PixiJS, same renderer as the stream) ----------
 await Promise.all([document.fonts.load('400 40px "Audiowide"'), document.fonts.load('800 40px "Exo 2"'), document.fonts.load('900 40px "Exo 2"')]).catch(() => {});
 const app = new PIXI.Application();
-await app.init({ width: 400, height: 440, background: C.purple, antialias: true, resolution: Math.min(2, window.devicePixelRatio || 1), autoDensity: true });
+await app.init({ width: 400, height: 440, background: 0x2a2846, antialias: true, resolution: Math.min(2, window.devicePixelRatio || 1), autoDensity: true });
 $('stage').appendChild(app.canvas);
-// a strip of the lobby: back wall and the checker floor
-const room = app.stage.addChild(new PIXI.Graphics());
-room.rect(0, 0, 400, 300).fill(0x2a2846);
-room.rect(0, 296, 400, 6).fill(C.purpleLight);
-for (let r = 0; r < 4; r++) for (let c = 0; c < 9; c++) {
+// a strip of the lobby, drawn wider and taller than needed so it fills whatever shape the preview box is
+const world = app.stage.addChild(new PIXI.Container());
+const room = world.addChild(new PIXI.Graphics());
+room.rect(-1000, -1500, 2400, 1800).fill(0x2a2846);
+room.rect(-1000, 296, 2400, 6).fill(C.purpleLight);
+for (let r = 0; r < 14; r++) for (let c = -20; c < 28; c++) {
   room.rect(c * 50 - (r % 2) * 25, 302 + r * 36, 50, 36).fill((r + c) % 2 ? 0xe3ddff : 0xf4f2ff);
 }
+function fit() {
+  const { clientWidth: w, clientHeight: h } = $('stage');
+  if (!w || !h) return;
+  app.renderer.resize(w, h);
+  const wide = emp ? emp.getLocalBounds().width * emp.scale.x + 24 : 0;   // a long username still fits
+  const k = Math.min(w / Math.max(230, wide), h / 420);   // hats on top, the pronoun tag under the name
+  world.scale.set(k);
+  world.position.set(w / 2 - 200 * k, h - 468 * k - (h - 420 * k) * 0.3);
+}
 let emp = null;
+new ResizeObserver(fit).observe($('stage'));
 function rebuild() {
   if (emp) emp.destroy({ children: true });
   const name = ($('name').value.trim() || 'NewHire_42').slice(0, 25);
@@ -112,50 +123,57 @@ function rebuild() {
   emp.position.set(200, 372);
   emp.scale.set(1.75);
   emp.setPose(pose, 1);
-  app.stage.addChild(emp);
+  world.addChild(emp);
+  fit();
 }
 const lookForPreview = () => ({ ...pick });
 app.ticker.add((t) => emp?.step(t.deltaMS / 1000, walking));
 
+// chat takes one command per message, so with a pronoun tag picked the button copies !look first, then !pronouns
+let second = false;
+const copyLabel = () => { $('copy').textContent = second ? 'Copy pronouns' : 'Copy command'; };
+const say = (t) => { $('cmdHint').textContent = t; };
 function refresh(celebrate = false) {
   syncButtons();
+  second = false; copyLabel();
   const { look, pronouns } = commands();
   $('lookCmd').textContent = look;
   $('pronCmd').textContent = pronouns;
   $('pronCmd').hidden = !pronouns;
-  $('cmdHint').textContent = Object.keys(pick).filter((k) => k !== 'pronouns').length
-    ? 'Send it in Troy\'s chat. Your character changes on stream with a little spin.'
-    : 'Nothing picked yet: this is the standard company uniform.';
+  say(Object.keys(pick).length ? "Send it in Troy's chat. It's saved for every stream." : 'Nothing picked yet, so this is the company uniform.');
   if (emp && celebrate) emp.setLook(lookForPreview()); else rebuild();
-  $('toast').textContent = '';
 }
 
 // ---------- controls ----------
 document.querySelectorAll('[data-pose]').forEach((b) => b.addEventListener('click', () => {
   pose = b.dataset.pose;
-  $('poseLabel').textContent = b.textContent;
+  document.querySelectorAll('[data-pose]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
   emp.setPose(pose, 1);
 }));
 $('walk').addEventListener('click', () => { walking = !walking; $('walk').setAttribute('aria-pressed', String(walking)); $('walk').textContent = walking ? 'Stop' : 'Walk'; });
+// phones: one group of options at a time
+document.querySelectorAll('[data-tab]').forEach((b) => b.addEventListener('click', () => {
+  document.querySelectorAll('[data-tab]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+  document.querySelectorAll('[data-group]').forEach((g) => g.classList.toggle('on', g.dataset.group === b.dataset.tab));
+}));
 $('name').addEventListener('input', () => rebuild());
 $('role').addEventListener('change', () => rebuild());
 $('reset').addEventListener('click', () => { pick = {}; refresh(); });
 $('copy').addEventListener('click', async () => {
   const { look, pronouns } = commands();
-  const text = pronouns ? `${look}\n${pronouns}` : look;
+  const line = second ? pronouns : look;
   try {
-    await navigator.clipboard.writeText(pronouns ? look : text);
-    $('toast').textContent = pronouns ? 'Copied the !look command. Send it, then copy and send the !pronouns line too.' : 'Copied. Paste it in chat.';
+    await navigator.clipboard.writeText(line);
+    const more = !second && pronouns;
+    say(second ? 'Copied. Send that one too and you\'re done.' : more ? 'Copied. Send it, then come back for the pronouns.' : 'Copied. Paste it in chat.');
+    second = !!more;
+    copyLabel();
   } catch {
     const r = document.createRange();
-    r.selectNodeContents($('lookCmd'));
+    r.selectNodeContents($(second ? 'pronCmd' : 'lookCmd'));
     const s = getSelection(); s.removeAllRanges(); s.addRange(r);
-    $('toast').textContent = 'Selected. Press Ctrl+C (or long-press and copy).';
+    say('Selected. Press Ctrl+C, or long-press and copy.');
   }
-});
-// clicking the pronouns line copies it
-$('pronCmd').addEventListener('click', async () => {
-  try { await navigator.clipboard.writeText($('pronCmd').textContent); $('toast').textContent = 'Copied the !pronouns command.'; } catch {}
 });
 
 // opens with nothing picked: the preview shows the company uniform everyone starts in
